@@ -1,0 +1,81 @@
+ <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi | SF720C</title>
+<style>
+body{font-family:system-ui;background:#f1f4f8;color:#15263e;margin:0;padding:20px}
+main{max-width:480px;margin:auto}
+section{background:white;padding:24px;border-radius:18px;margin:16px 0}
+label{display:block;margin:18px 0 8px}
+input{width:100%;box-sizing:border-box;padding:12px;font-size:18px}
+input[type=range]{accent-color:#1454b4}
+output{display:block;font-size:32px;font-weight:bold;margin-bottom:18px}
+svg{width:100%}
+small{color:#64748b}
+</style>
+</head>
+<body>
+<main>
+<b>GRÁFICA MULTI</b>
+<h1>Calculadora SF720C</h1>
+<section>
+<svg viewBox="0 0 320 180">
+<path d="M30 150 A130 130 0 0 1 290 150" fill="none" stroke="#dce4ef" stroke-width="16"/>
+<path id="arc" d="M30 150 A130 130 0 0 1 290 150" pathLength="1500" fill="none" stroke="#1454b4" stroke-width="16"/>
+<g id="ticks"></g>
+<line id="needle" x1="160" y1="150" stroke="#15263e" stroke-width="4"/>
+<circle cx="160" cy="150" r="7" fill="#15263e"/>
+</svg>
+<label>Indicador: <b id="r">600</b> RPM</label>
+<input id="rpm" type="range" min="0" max="1500" step="50" value="600">
+<label>Comprimento da folha (cm)</label>
+<input id="l" type="number" value="52.5" step="0.1" min="0.1">
+<label>Sobreposição (cm)</label>
+<input id="o" type="number" value="0" step="0.1" min="0">
+</section>
+<section>
+<small>Velocidade linear</small>
+<output id="s"></output>
+<small>Folhas por minuto</small>
+<output id="m"></output>
+<small>Folhas por hora</small>
+<output id="h"></output>
+</section>
+<small>Estimativa: 1500 RPM = 40 m/min.
+Calibração pendente. Não inclui paradas.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d});
+for(let v=0;v<=1500;v+=150){
+let a=v/1500*Math.PI;
+let t=document.createElementNS('http://www.w3.org/2000/svg','text');
+t.setAttribute('x',160-105*Math.cos(a));
+t.setAttribute('y',154-105*Math.sin(a));
+t.setAttribute('text-anchor','middle');
+t.setAttribute('font-size','10');
+t.textContent=v;
+$('ticks').append(t);
+}
+function update(){
+let r=+$('rpm').value;
+let l=+$('l').value;
+let o=+$('o').value;
+let s=r*40/1500;
+let a=r/1500*Math.PI;
+let ok=l>0&&o>=0&&o<l;
+$('arc').setAttribute('stroke-dasharray',r+' 1500');
+$('needle').setAttribute('x2',160-90*Math.cos(a));
+$('needle').setAttribute('y2',150-90*Math.sin(a));
+$('r').textContent=r;
+$('s').textContent=fmt(s,2)+' m/min';
+$('m').textContent=ok?fmt(s*100/(l-o),1):'—';
+$('h').textContent=ok?fmt(s*6000/(l-o),0):'—';
+}
+document.addEventListener('input',update);
+update();
+</script>
+</body>
+</html>
